@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>US Tow Books</title>
+<style>
+  :root{
+    --bg:#f1f3f6; --card:#ffffff; --line:#dde2e9; --ink:#16212e; --mut:#66707d;
+    --side:#131c26; --side-ink:#aeb9c6; --side-on:#ffffff; --accent:#e8842c; --accent-dark:#c96e1d;
+    --green:#1e7a46; --red:#a5342f; --chip:#eef1f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+  .app{display:none;min-height:100vh}
+  .app.on{display:flex}
+  aside{width:212px;flex:0 0 212px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .logo{padding:18px 16px 14px;border-bottom:1px solid #24303d}
+  .logo b{color:#fff;font-size:15px;letter-spacing:.04em}
+  .logo span{display:block;font-size:10.5px;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
+  .navgrp{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#5c6a78;padding:14px 16px 4px}
+  aside button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--side-ink);font:inherit;font-size:13.5px;padding:7px 16px;cursor:pointer;border-left:3px solid transparent}
+  aside button:hover{color:#fff;background:#1a2531}
+  aside button.on{color:#fff;background:#1e2a37;border-left-color:var(--accent);font-weight:600}
+  .side-foot{margin-top:auto;padding:14px 16px;border-top:1px solid #24303d;font-size:12px}
+  .side-foot .who{color:#fff;word-break:break-all}
+  .side-foot .role{color:var(--accent);text-transform:uppercase;font-size:10px;letter-spacing:.1em}
+  .side-foot a{color:var(--side-ink);cursor:pointer;text-decoration:underline}
+  main{flex:1;padding:26px 30px;max-width:1220px;min-width:0}
+  h1{font-size:19px;margin:0 0 18px}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin:24px 0 8px}
+  section{display:none}section.on{display:block}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .kpi .lab{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+  .kpi .val{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:9px 10px;background:#f7f8fa;border-bottom:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  .num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+  .dr{color:var(--red)}.cr{color:var(--green)}
+  .chip{display:inline-block;background:var(--chip);border-radius:10px;padding:1px 9px;font-size:11.5px;color:var(--mut)}
+  .chip.ok{background:#e2f2e8;color:var(--green)} .chip.warn{background:#fdeeda;color:#9a6413} .chip.bad{background:#f8e5e4;color:var(--red)}
+  form,.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+  label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+  input,select,textarea{font:14px "Segoe UI",system-ui,sans-serif;padding:7px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);min-width:0}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:5px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--accent-dark)}
+  .btn.full{grid-column:1/-1;justify-self:start}
+  .btn.sm{padding:4px 11px;font-size:12.5px}
+  .btn.ghost{background:none;color:var(--accent-dark);border:1px solid var(--accent)}
+  .btn.ghost:hover{background:#fdf3e7}
+  .bar{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap}
+  .msg{margin:8px 0;font-size:13px;color:var(--accent-dark);min-height:17px}
+  .msg.err{color:var(--red)}
+  .mut{color:var(--mut)} .sm-t{font-size:12px}
+  .linetbl{grid-column:1/-1}
+  .linetbl table{border-radius:6px}
+  .linetbl input,.linetbl select{width:100%}
+  a{color:var(--accent-dark)}
+  /* auth overlay */
+  #authWrap{position:fixed;inset:0;background:var(--side);display:none;align-items:center;justify-content:center;z-index:50}
+  #authWrap.on{display:flex}
+  .authbox{width:360px;background:var(--card);border-radius:10px;padding:28px}
+  .authbox h1{font-size:17px;margin:0}
+  .authbox .sub{color:var(--accent);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin:2px 0 18px}
+  .authbox form{display:flex;flex-direction:column;gap:12px;border:0;padding:0;margin:0}
+  @media(max-width:800px){.app.on{flex-direction:column}aside{width:100%;height:auto;position:static;flex:none}}
+</style>
+</head>
+<body>
+
+<div id="authWrap">
+  <div class="authbox">
+    <h1>US Tow Books</h1>
+    <div class="sub">Accounting &amp; Fleet Books</div>
+    <form id="loginForm">
+      <label>Email <input type="email" id="lgEmail" required autocomplete="username"></label>
+      <label>Password <input type="password" id="lgPw" required autocomplete="current-password"></label>
+      <label id="orgRow" style="display:none">Company name <input id="lgOrg" placeholder="US Tow LLC"></label>
+      <button class="btn">Sign in</button>
+      <a href="#" id="regToggle" style="font-size:12.5px">New company? Create your books</a>
+      <div class="msg err" id="lgMsg"></div>
+    </form>
+    <form id="inviteForm" style="display:none">
+      <p class="sm-t">You've been invited to US Tow Books. Set a password to activate your account.</p>
+      <label>New password (10+ chars) <input type="password" id="ivPw" required minlength="10"></label>
+      <button class="btn">Activate account</button>
+      <div class="msg err" id="ivMsg"></div>
+    </form>
+  </div>
+</div>
+
+<div class="app" id="app">
+<aside>
+  <div class="logo"><b>US TOW BOOKS</b><span>Accounting</span></div>
+  <nav id="nav">
+    <div class="navgrp">Overview</div>
+    <button data-v="dashboard" class="on">Dashboard</button>
+    <div class="navgrp">Money</div>
+    <button data-v="ledger">Account Register</button>
+    <button data-v="journal">Journal</button>
+    <button data-v="banking">Banking &amp; Import</button>
+    <button data-v="checks">Checks</button>
+    <div class="navgrp">Sales &amp; Purchases</div>
+    <button data-v="invoices">Invoices (A/R)</button>
+    <button data-v="bills">Bills (A/P)</button>
+    <div class="navgrp">Operations</div>
+    <button data-v="payroll">Payroll</button>
+    <button data-v="fleet">Fleet &amp; Assets</button>
+    <button data-v="mileage">Mileage</button>
+    <button data-v="recurring">Recurring</button>
+    <div class="navgrp">Insight</div>
+    <button data-v="reports">Reports</button>
+    <button data-v="team">Team &amp; Audit</button>
+    <button data-v="settings">Settings</button>
+  </nav>
+  <div class="side-foot">
+    <div class="who" id="whoEmail"></div>
+    <div class="role" id="whoRole"></div>
+    <a id="logoutBtn">Log out</a>
+  </div>
+</aside>
+<main>
+
+<!-- ================= DASHBOARD ================= -->
+<section id="dashboard" class="on">
+  <h1>Dashboard</h1>
+  <div class="cards">
+    <div class="kpi"><div class="lab">Cash on hand</div><div class="val" id="kCash">—</div></div>
+    <div class="kpi"><div class="lab">Open A/R (owed to you)</div><div class="val cr" id="kAR">—</div></div>
+    <div class="kpi"><div class="lab">Open A/P (you owe)</div><div class="val dr" id="kAP">—</div></div>
+    <div class="kpi"><div class="lab">Net income — this month</div><div class="val" id="kMTD">—</div></div>
+    <div class="kpi"><div class="lab">Net income — this year</div><div class="val" id="kYTD">—</div></div>
+  </div>
+  <h2>Cash accounts</h2>
+  <table><thead><tr><th>Account</th><th class="num">Balance</th></tr></thead><tbody id="dashCash"></tbody></table>
+  <h2>Latest journal activity</h2>
+  <table><thead><tr><th>Date</th><th>Memo</th><th>Source</th><th class="num">Amount</th></tr></thead><tbody id="dashJe"></tbody></table>
+</section>
+
+<!-- ================= LEDGER / REGISTER ================= -->
+<section id="ledger">
+  <h1>Account Register</h1>
+  <div class="bar">
+    <label>Account <select id="regAcct"></select></label>
+    <label>From <input type="date" id="regFrom"></label>
+    <label>To <input type="date" id="regTo"></label>
+    <button class="btn sm" onclick="loadLedger()">Load</button>
+    <span class="msg" id="regMsg"></span>
+  </div>
+  <table><thead><tr><th>Date</th><th>Payee / Memo</th><th>Source</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th><th>Clr</th></tr></thead>
+  <tbody id="regBody"></tbody></table>
+</section>
+
+<!-- ================= JOURNAL ================= -->
+<section id="journal">
+  <h1>Journal</h1>
+  <h2>New manual entry (debits must equal credits)</h2>
+  <form id="jeForm">
+    <label>Date <input type="date" id="jeDate" required></label>
+    <label>Memo <input id="jeMemo" placeholder="What is this entry?"></label>
+    <div class="linetbl">
+      <table><thead><tr><th style="width:26%">Account</th><th style="width:18%">Payee</th><th class="num">Debit</th><th class="num">Credit</th><th>Line memo</th><th></th></tr></thead>
+      <tbody id="jeLines"></tbody>
+      <tfoot><tr><td colspan="2" style="text-align:right;font-weight:600">Totals</td>
+        <td class="num" id="jeTotDr">0.00</td><td class="num" id="jeTotCr">0.00</td>
+        <td colspan="2" id="jeBalMsg" class="sm-t"></td></tr></tfoot></table>
+    </div>
+    <button type="button" class="btn sm ghost" onclick="addJeLine()">+ Add line</button>
+    <button class="btn" id="jeSubmit">Post entry</button>
+    <div class="msg" id="jeMsg" style="grid-column:1/-1"></div>
+  </form>
+  <h2>Recent entries</h2>
+  <table><thead><tr><th class="num">#</th><th>Date</th><th>Memo</th><th>Source</th><th class="num">Amount</th><th></th></tr></thead>
+  <tbody id="jeBody"></tbody></table>
+</section>
+
+<!-- ================= BANKING ================= -->
+<section id="banking">
+  <h1>Banking &amp; Import</h1>
+  <h2>Import bank file (CSV, OFX or QFX)</h2>
+  <form id="impForm">
+    <label>Bank account <select id="impAcct"></select></label>
+    <label>File <input type="file" id="impFile" accept=".csv,.ofx,.qfx" required></label>
+    <label>CSV: date column <input id="mDate" value="Date"></label>
+    <label>CSV: description column <input id="mDesc" value="Description"></label>
+    <label>CSV: amount column (signed) <input id="mAmt" value="Amount"></label>
+    <label>…or debit column <input id="mDr" placeholder="Withdrawals"></label>
+    <label>…and credit column <input id="mCr" placeholder="Deposits"></label>
+    <button class="btn full">Upload &amp; dedupe</button>
+    <div class="msg" id="impMsg" style="grid-column:1/-1"></div>
+  </form>
+  <div class="bar">
+    <button class="btn sm" onclick="runRules()">Run rules</button>
+    <button class="btn sm" onclick="runMatch()">Auto-match to ledger</button>
+    <button class="btn sm ghost" id="aiBtn" onclick="aiSuggest()" style="display:none">AI categorize</button>
+    <span class="msg" id="bnkMsg"></span>
+  </div>
+  <h2>Uncategorized transactions</h2>
+  <table><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th style="width:22%">Category</th><th style="width:16%">Payee</th><th></th></tr></thead>
+  <tbody id="uncatBody"></tbody></table>
+  <h2>Reconciliation sessions</h2>
+  <form id="reconForm">
+    <label>Account <select id="rcAcct"></select></label>
+    <label>Statement date <input type="date" id="rcDate" required></label>
+    <label>Statement ending balance <input type="number" step="0.01" id="rcBal" required></label>
+    <button class="btn">Start session</button>
+    <div class="msg" id="rcMsg" style="grid-column:1/-1"></div>
+  </form>
+  <table><thead><tr><th class="num">#</th><th>Account</th><th>Statement date</th><th class="num">Statement bal.</th><th>Status</th><th></th></tr></thead>
+  <tbody id="rcBody"></tbody></table>
+</section>
+
+<!-- ================= CHECKS ================= -->
+<section id="checks">
+  <h1>Checks</h1>
+  <h2>Write a check</h2>
+  <form id="chkForm">
+    <label>Bank account <select id="chkAcct"></select></label>
+    <label>Payee <select id="chkPayee"></select></label>
+    <label>Expense account <select id="chkExp"></select></label>
+    <label>Amount <input type="number" step="0.01" min="0.01" id="chkAmt" required></label>
+    <label>Date <input type="date" id="chkDate" required></label>
+    <label>Memo <input id="chkMemo"></label>
+    <button class="btn full">Save check</button>
+    <div class="msg" id="chkMsg" style="grid-column:1/-1"></div>
+  </form>
+  <div class="bar">
+    <button class="btn sm" onclick="printSelected()">Print selected</button>
+    <a class="btn sm ghost" href="/api/checks/test-alignment" target="_blank" style="text-decoration:none">Alignment test page</a>
+  </div>
+  <table><thead><tr><th></th><th class="num">#</th><th>Date</th><th>Payee</th><th>Account</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
+  <tbody id="chkBody"></tbody></table>
+</section>
+
+<!-- ================= INVOICES ================= -->
+<section id="invoices">
+  <h1>Invoices — money coming in</h1>
+  <h2>New invoice</h2>
+  <form id="invForm">
+    <label>Customer <select id="invCust"></select></label>
+    <label>Revenue account <select id="invRev"></select></label>
+    <label>Subtotal <input type="number" step="0.01" min="0.01" id="invSub" required></label>
+    <label>Sales tax <select id="invTax"><option value="">None</option></select></label>
+    <label>Invoice date <input type="date" id="invDate" required></label>
+    <label>Due date <input type="date" id="invDue" required></label>
+    <label>Memo <input id="invMemo" placeholder="Tow #, unit, PO…"></label>
+    <button class="btn full">Create invoice</button>
+    <div class="msg" id="invMsg" style="grid-column:1/-1"></div>
+  </form>
+  <div class="bar">
+    <label>Deposit to <select id="invCash"></select></label>
+    <button class="btn sm ghost" onclick="loadArAging()">A/R aging</button>
+  </div>
+  <table><thead><tr><th class="num">#</th><th>Customer</th><th>Date</th><th>Due</th><th class="num">Subtotal</th><th class="num">Tax</th><th class="num">Total</th><th>Status</th><th></th></tr></thead>
+  <tbody id="invBody"></tbody></table>
+  <div id="arAgingBox"></div>
+</section>
+
+<!-- ================= BILLS ================= -->
+<section id="bills">
+  <h1>Bills — money going out</h1>
+  <h2>New bill</h2>
+  <form id="billForm">
+    <label>Vendor <select id="billVend"></select></label>
+    <label>Expense account <select id="billExp"></select></label>
+    <label>Amount <input type="number" step="0.01" min="0.01" id="billAmt" required></label>
+    <label>Bill date <input type="date" id="billDate" required></label>
+    <label>Due date <input type="date" id="billDue" required></label>
+    <label>Memo <input id="billMemo"></label>
+    <button class="btn full">Create bill</button>
+    <div class="msg" id="billMsg" style="grid-column:1/-1"></div>
+  </form>
+  <div class="bar">
+    <label>Pay from <select id="billCash"></select></label>
+    <button class="btn sm ghost" onclick="loadApAging()">A/P aging</button>
+  </div>
+  <table><thead><tr><th class="num">#</th><th>Vendor</th><th>Date</th><th>Due</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
+  <tbody id="billBody"></tbody></table>
+  <div id="apAgingBox"></div>
+</section>
+
+<!-- ================= PAYROLL ================= -->
+<section id="payroll">
+  <h1>Payroll</h1>
+  <div id="prAdminOnly">
+  <h2>New employee</h2>
+  <form id="empForm">
+    <label>First name <input id="eFn" required></label>
+    <label>Last name <input id="eLn" required></label>
+    <label>Email <input type="email" id="eEmail"></label>
+    <label>Pay type <select id="eType"><option>salary</option><option>hourly</option></select></label>
+    <label>Rate (annual $ or $/hr) <input type="number" step="0.01" id="eRate" required></label>
+    <label>Pay periods/yr <input type="number" id="ePer" value="26"></label>
+    <label>Fed WH % (0.12 = 12%) <input type="number" step="0.0001" id="eFed" value="0.12"></label>
+    <label>State WH % <input type="number" step="0.0001" id="eSt" value="0.03"></label>
+    <label>Bank routing (ACH) <input id="eRout"></label>
+    <label>Bank account (ACH) <input id="eAcct"></label>
+    <button class="btn full">Add employee</button>
+  </form>
+  <h2>Employees</h2>
+  <table><thead><tr><th>Name</th><th>Type</th><th class="num">Rate</th><th>ACH</th><th>Active</th></tr></thead><tbody id="empBody"></tbody></table>
+  <h2>New payroll run</h2>
+  <form id="prForm">
+    <label>Pay date <input type="date" id="prDate" required></label>
+    <label>Period start <input type="date" id="prStart" required></label>
+    <label>Period end <input type="date" id="prEnd" required></label>
+    <div class="linetbl">
+      <table><thead><tr><th>Include</th><th>Employee</th><th>Type</th><th class="num">Hours (hourly only)</th></tr></thead>
+      <tbody id="prItems"></tbody></table>
+    </div>
+    <button class="btn full">Create draft run</button>
+    <div class="msg" id="prMsg" style="grid-column:1/-1"></div>
+  </form>
+  <h2>Payroll runs</h2>
+  <div class="bar"><label>Pay from account <select id="prCash"></select></label></div>
+  <table><thead><tr><th class="num">Run</th><th>Pay date</th><th>Period</th><th>Status</th><th></th></tr></thead><tbody id="prBody"></tbody></table>
+  <h2>Quarterly &amp; year-end</h2>
+  <div class="bar">
+    <label>Year <input type="number" id="prYear" style="width:90px"></label>
+    <label>Quarter <select id="prQtr"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <button class="btn sm ghost" onclick="load941()">941 worksheet</button>
+    <button class="btn sm ghost" onclick="loadW2()">W-2 box data</button>
+  </div>
+  <div id="prTaxBox"></div>
+  </div>
+  <div id="prPortal" style="display:none">
+    <h2>My paystubs</h2>
+    <table><thead><tr><th>Pay date</th><th>Period</th><th class="num">Gross</th><th class="num">Fed WH</th><th class="num">State WH</th><th class="num">SS</th><th class="num">Medicare</th><th class="num">Net</th></tr></thead>
+    <tbody id="stubBody"></tbody></table>
+  </div>
+</section>
+
+<!-- ================= FLEET & ASSETS ================= -->
+<section id="fleet">
+  <h1>Fleet &amp; Assets</h1>
+  <h2>New asset / truck</h2>
+  <form id="astForm">
+    <label>Name <input id="aNm" placeholder="2022 Peterbilt 389 wrecker" required></label>
+    <label>Category <select id="aCat"><option selected>vehicle</option><option>equipment</option><option>furniture</option><option>building</option><option>other</option></select></label>
+    <label>VIN <input id="aVin"></label>
+    <label>Plate <input id="aPlate"></label>
+    <label>Purchase date <input type="date" id="aDate" required></label>
+    <label>Cost <input type="number" step="0.01" min="0.01" id="aCost" required></label>
+    <label>Salvage value <input type="number" step="0.01" id="aSalv" value="0"></label>
+    <label>Useful life (months) <input type="number" id="aLife" value="60" required></label>
+    <label>Paid from <select id="aPaid"><option value="">(record purchase later)</option></select></label>
+    <button class="btn full">Add asset</button>
+  </form>
+  <div class="bar">
+    <label>Depreciate through <input type="date" id="depThru"></label>
+    <button class="btn sm" onclick="runDep()">Run depreciation</button>
+    <span class="msg" id="astMsg"></span>
+  </div>
+  <table><thead><tr><th>Asset</th><th>Cat.</th><th>Purchased</th><th class="num">Cost</th><th class="num">Accum. dep.</th><th class="num">Book value</th><th>Dep. thru</th><th></th></tr></thead>
+  <tbody id="astBody"></tbody></table>
+  <div id="svcBox"></div>
+</section>
+
+<!-- ================= MILEAGE ================= -->
+<section id="mileage">
+  <h1>Mileage</h1>
+  <form id="miForm">
+    <label>Date <input type="date" id="miDate" required></label>
+    <label>Miles <input type="number" step="0.1" min="0.1" id="miMiles" required></label>
+    <label>Purpose <input id="miPurp" placeholder="Yard to I-70 recovery" required></label>
+    <label>Rate $/mi <input type="number" step="0.001" id="miRate" value="0.700"></label>
+    <button class="btn full">Log trip</button>
+    <div class="msg" id="miMsg" style="grid-column:1/-1"></div>
+  </form>
+  <div class="bar">
+    <label>Deduction year <input type="number" id="miYear" style="width:90px"></label>
+    <button class="btn sm ghost" onclick="loadMiYear()">Year summary</button>
+    <span class="msg" id="miSum"></span>
+  </div>
+  <table><thead><tr><th>Date</th><th>Purpose</th><th class="num">Miles</th><th class="num">Rate</th><th class="num">Deduction</th></tr></thead>
+  <tbody id="miBody"></tbody></table>
+</section>
+
+<!-- ================= RECURRING ================= -->
+<section id="recurring">
+  <h1>Recurring entries</h1>
+  <h2>New template</h2>
+  <form id="recForm">
+    <label>Name <input id="rcNm" placeholder="Shop rent" required></label>
+    <label>Frequency <select id="rcFreq"><option>weekly</option><option selected>monthly</option><option>quarterly</option><option>yearly</option></select></label>
+    <label>Next date <input type="date" id="rcNext" required></label>
+    <label>Memo <input id="rcMemo"></label>
+    <div class="linetbl">
+      <table><thead><tr><th style="width:32%">Account</th><th class="num">Debit</th><th class="num">Credit</th><th></th></tr></thead>
+      <tbody id="recLines"></tbody></table>
+    </div>
+    <button type="button" class="btn sm ghost" onclick="addRecLine()">+ Add line</button>
+    <button class="btn">Save template</button>
+    <div class="msg" id="recMsg" style="grid-column:1/-1"></div>
+  </form>
+  <div class="bar"><button class="btn sm" onclick="runRecurring()">Post everything due today</button></div>
+  <table><thead><tr><th>Name</th><th>Frequency</th><th>Next date</th><th>Active</th><th></th></tr></thead>
+  <tbody id="recBody"></tbody></table>
+</section>
+
+<!-- ================= REPORTS ================= -->
+<section id="reports">
+  <h1>Reports</h1>
+  <div class="bar">
+    <label>From <input type="date" id="rptFrom"></label>
+    <label>To <input type="date" id="rptTo"></label>
+    <button class="btn sm" onclick="loadPL()">P&amp;L</button>
+    <button class="btn sm" onclick="loadBS()">Balance sheet</button>
+    <button class="btn sm" onclick="loadTB()">Trial balance</button>
+    <button class="btn sm" onclick="loadCF()">Cash flow</button>
+    <button class="btn sm" onclick="loadSalesTax()">Sales tax</button>
+    <button class="btn sm" onclick="load1099()">1099 totals</button>
+  </div>
+  <div class="bar">
+    <label>Compare from <input type="date" id="rptFrom2"></label>
+    <label>Compare to <input type="date" id="rptTo2"></label>
+    <button class="btn sm ghost" onclick="loadPLCompare()">P&amp;L comparison</button>
+    <a class="btn sm ghost" href="/api/export/journal.csv" style="text-decoration:none">Export journal CSV</a>
+    <span id="rpt1099Links"></span>
+  </div>
+  <div class="msg" id="rptMsg"></div>
+  <table><thead id="rptHead"></thead><tbody id="rptBody"></tbody></table>
+</section>
+
+<!-- ================= TEAM & AUDIT ================= -->
+<section id="team">
+  <h1>Team &amp; Audit</h1>
+  <h2>Invite (accountant, bookkeeper, team, or employee portal)</h2>
+  <form id="invtForm">
+    <label>Email <input type="email" id="ivEmail" required></label>
+    <label>Role <select id="ivRole"><option>accountant</option><option>admin</option><option>member</option><option>readonly</option><option>employee</option></select></label>
+    <label>Link to employee record <select id="ivEmp"><option value="">—</option></select></label>
+    <button class="btn full">Create invite link</button>
+    <div class="msg" id="tmMsg" style="grid-column:1/-1;user-select:all;word-break:break-all"></div>
+  </form>
+  <h2>Users</h2>
+  <table><thead><tr><th>Email</th><th>Role</th><th>Since</th></tr></thead><tbody id="usrBody"></tbody></table>
+  <h2>Audit log (latest 500)</h2>
+  <table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th></tr></thead><tbody id="audBody"></tbody></table>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="settings">
+  <h1>Settings</h1>
+  <h2>Chart of accounts</h2>
+  <form id="acctForm">
+    <label>Code <input id="aCode" placeholder="5400" required></label>
+    <label>Name <input id="aName" placeholder="Fuel" required></label>
+    <label>Type <select id="aType"><option>asset</option><option>liability</option><option>equity</option><option>income</option><option selected>expense</option></select></label>
+    <label>Cash account? <select id="aCash"><option value="false">No</option><option value="true">Yes</option></select></label>
+    <label>Bank routing (checks) <input id="aRout"></label>
+    <label>Bank account # <input id="aBank"></label>
+    <label>Next check # <input type="number" id="aNext"></label>
+    <button class="btn full">Add account</button>
+  </form>
+  <table><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Cash</th></tr></thead><tbody id="coaBody"></tbody></table>
+  <h2>Payees, customers &amp; vendors</h2>
+  <form id="payeeForm">
+    <label>Name <input id="pName" required></label>
+    <label>Address <input id="pAddr"></label>
+    <label>City <input id="pCity"></label>
+    <label>State <input id="pState"></label>
+    <label>Zip <input id="pZip"></label>
+    <label>TIN (for 1099) <input id="pTin"></label>
+    <label>Track 1099 <select id="p1099"><option value="false">No</option><option value="true">Yes</option></select></label>
+    <button class="btn full">Add payee</button>
+  </form>
+  <table><thead><tr><th>Name</th><th>City</th><th>1099</th><th>TIN</th></tr></thead><tbody id="payeeBody"></tbody></table>
+  <h2>Sales tax rates</h2>
+  <form id="taxForm">
+    <label>Name <input id="txNm" placeholder="Ohio state" required></label>
+    <label>Jurisdiction <input id="txJur" placeholder="OH" required></label>
+    <label>Rate (0.0725 = 7.25%) <input type="number" step="0.00001" id="txRate" required></label>
+    <button class="btn full">Add tax rate</button>
+  </form>
+  <table><thead><tr><th>Name</th><th>Jurisdiction</th><th class="num">Rate</th></tr></thead><tbody id="taxBody"></tbody></table>
+  <h2>Bank-feed categorize rules (regex → account)</h2>
+  <form id="ruleForm">
+    <label>Pattern <input id="rPat" placeholder="SHELL|PILOT|LOVES" required></label>
+    <label>Post to account <select id="rAcct"></select></label>
+    <label>Payee (optional) <select id="rPayee"><option value="">—</option></select></label>
+    <button class="btn full">Add rule</button>
+  </form>
+  <table><thead><tr><th>Pattern</th><th>Account</th><th class="num">Priority</th></tr></thead><tbody id="ruleBody"></tbody></table>
+  <div class="msg" id="setMsg"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const api = async (u, opt) => {
+  const r = await fetch(u, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+};
+const post = (u, body) => api(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d10 = s => String(s || '').slice(0, 10);
+const today = () => new Date().toISOString().slice(0, 10);
+const say = (id, m, err) => { const el = $('#'+id); el.textContent = m; el.classList.toggle('err', !!err); };
+
+const S = { me: null, accounts: [], payees: [], taxes: [], employees: [], ai: false, isAdmin: false };
+const acctOpts = list => list.map(a => `<option value="${a.id}">${esc(a.code)} ${esc(a.name)}</option>`).join('');
+const payeeOpts = (blank) => (blank ? '<option value="">—</option>' : '') + S.payees.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+const cash = () => S.accounts.filter(a => a.is_cash);
+const banks = () => { const c = cash(); return c.length ? c : S.accounts.filter(a => a.type === 'asset'); };
+
+async function refreshRefs() {
+  [S.accounts, S.payees] = await Promise.all([api('/api/accounts'), api('/api/payees')]);
+  S.taxes = await api('/api/tax-rates').catch(() => []);
+  for (const id of ['regAcct','impAcct','rcAcct','chkAcct','invCash','billCash','prCash'])
+    $('#'+id).innerHTML = acctOpts(banks());
+  $('#chkExp').innerHTML = acctOpts(S.accounts.filter(a => a.type === 'expense'));
+  $('#chkPayee').innerHTML = payeeOpts();
+  $('#invCust').innerHTML = $('#billVend').innerHTML = payeeOpts();
+  $('#invRev').innerHTML = acctOpts(S.accounts.filter(a => a.type === 'income'));
+  $('#billExp').innerHTML = acctOpts(S.accounts.filter(a => a.type === 'expense'));
+  $('#aPaid').innerHTML = '<option value="">(record purchase later)</option>' + acctOpts(cash());
+  $('#rAcct').innerHTML = acctOpts(S.accounts);
+  $('#rPayee').innerHTML = payeeOpts(true);
+  $('#invTax').innerHTML = '<option value="">None</option>' +
+    S.taxes.map(t => `<option value="${t.id}">${esc(t.name)} ${(t.rate*100).toFixed(2)}%</option>`).join('');
+}
+
+/* ---------- nav ---------- */
+const LOADERS = {
+  dashboard: loadDashboard, ledger: loadLedger, journal: loadJournal, banking: loadBanking,
+  checks: loadChecks, invoices: loadInvoices, bills: loadBills, payroll: loadPayrollView,
+  fleet: loadAssets, mileage: loadMileage, recurring: loadRecurring, reports: () => {},
+  team: loadTeam, settings: loadSettings
+};
+$('#nav').onclick = e => {
+  const v = e.target.dataset?.v;
+  if (!v) return;
+  $$('#nav button').forEach(b => b.classList.toggle('on', b === e.target));
+  $$('main section').forEach(s => s.classList.toggle('on', s.id === v));
+  (LOADERS[v] || (() => {}))();
+};
+
+/* ---------- dashboard ---------- */
+async function loadDashboard() {
+  const y = today().slice(0, 4), m = today().slice(0, 7);
+  const [bs, ar, ap, plm, ply, jes] = await Promise.all([
+    api('/api/reports/balance-sheet'), api('/api/reports/ar-aging'), api('/api/reports/ap-aging'),
+    api(`/api/reports/pl?from=${m}-01&to=${today()}`), api(`/api/reports/pl?from=${y}-01-01&to=${today()}`),
+    api('/api/entries').catch(() => [])
+  ]);
+  const cashCodes = new Set(cash().map(a => a.code));
+  const cashRows = bs.filter(r => cashCodes.has(r.code));
+  const tot = rows => rows.reduce((s, r) => s + Number(r.total || r.balance || 0), 0);
+  const ni = rows => rows.filter(r => r.type === 'income').reduce((s, r) => s + +r.amount, 0)
+                   - rows.filter(r => r.type === 'expense').reduce((s, r) => s + +r.amount, 0);
+  $('#kCash').textContent = '$' + money(tot(cashRows));
+  $('#kAR').textContent = '$' + money(tot(ar));
+  $('#kAP').textContent = '$' + money(tot(ap));
+  const mtd = ni(plm), ytd = ni(ply);
+  $('#kMTD').textContent = '$' + money(mtd); $('#kMTD').className = 'val ' + (mtd >= 0 ? 'cr' : 'dr');
+  $('#kYTD').textContent = '$' + money(ytd); $('#kYTD').className = 'val ' + (ytd >= 0 ? 'cr' : 'dr');
+  $('#dashCash').innerHTML = cashRows.map(r =>
+    `<tr><td>${esc(r.code)} ${esc(r.name)}</td><td class="num">${money(r.balance)}</td></tr>`).join('') ||
+    '<tr><td colspan="2" class="mut">No cash accounts yet</td></tr>';
+  $('#dashJe').innerHTML = jes.slice(0, 8).map(j =>
+    `<tr><td>${d10(j.entry_date)}</td><td>${esc(j.memo || '')}</td><td><span class="chip">${esc(j.source)}</span></td><td class="num">${money(j.total)}</td></tr>`).join('') ||
+    '<tr><td colspan="4" class="mut">No activity yet — post your first entry or import a bank file.</td></tr>';
+}
+
+/* ---------- ledger ---------- */
+async function loadLedger() {
+  const a = $('#regAcct').value; if (!a) return;
+  const f = $('#regFrom').value || '1900-01-01', t = $('#regTo').value || '2999-12-31';
+  const rows = await api(`/api/reports/register/${a}?from=${f}&to=${t}`);
+  $('#regBody').innerHTML = rows.map(r => `<tr>
+    <td>${d10(r.entry_date)}</td>
+    <td>${esc(r.payee || '')} <span class="mut">${esc(r.entry_memo || r.line_memo || '')}</span></td>
+    <td><span class="chip">${esc(r.source)}</span></td>
+    <td class="num dr">${+r.debit ? money(r.debit) : ''}</td>
+    <td class="num cr">${+r.credit ? money(r.credit) : ''}</td>
+    <td class="num">${money(r.running)}</td>
+    <td><input type="checkbox" ${r.cleared ? 'checked' : ''} onchange="toggleCleared(${r.line_id}, this.checked)"></td>
+  </tr>`).join('') || '<tr><td colspan="7" class="mut">No activity in range.</td></tr>';
+  const rec = await api(`/api/reports/recon/${a}`);
+  say('regMsg', `Cleared: $${money(rec.cleared_balance)} · Ledger: $${money(rec.ledger_balance)} · ${rec.outstanding_count} outstanding`);
+}
+async function toggleCleared(lineId, cleared) {
+  try { await post(`/api/lines/${lineId}/cleared`, { cleared }); } catch (e) { say('regMsg', e.message, 1); }
+}
+
+/* ---------- journal ---------- */
+let jeLineSeq = 0;
+function addJeLine(preset) {
+  const i = jeLineSeq++;
+  const tr = document.createElement('tr');
+  tr.id = 'jl' + i;
+  tr.innerHTML = `
+    <td><select data-f="account">${acctOpts(S.accounts)}</select></td>
+    <td><select data-f="payee">${payeeOpts(true)}</select></td>
+    <td><input type="number" step="0.01" min="0" data-f="debit" value="${preset?.debit || ''}" oninput="jeTotals()"></td>
+    <td><input type="number" step="0.01" min="0" data-f="credit" value="${preset?.credit || ''}" oninput="jeTotals()"></td>
+    <td><input data-f="memo"></td>
+    <td><button type="button" class="btn sm ghost" onclick="this.closest('tr').remove();jeTotals()">×</button></td>`;
+  $('#jeLines').appendChild(tr);
+}
+function jeReadLines() {
+  return $$('#jeLines tr').map(tr => ({
+    account_id: +tr.querySelector('[data-f=account]').value,
+    payee_id: +tr.querySelector('[data-f=payee]').value || null,
+    debit: +tr.querySelector('[data-f=debit]').value || 0,
+    credit: +tr.querySelector('[data-f=credit]').value || 0,
+    memo: tr.querySelector('[data-f=memo]').value || null
+  })).filter(l => l.debit || l.credit);
+}
+function jeTotals() {
+  const ls = jeReadLines();
+  const dr = ls.reduce((s, l) => s + l.debit, 0), cr = ls.reduce((s, l) => s + l.credit, 0);
+  $('#jeTotDr').textContent = money(dr); $('#jeTotCr').textContent = money(cr);
+  const ok = dr.toFixed(2) === cr.toFixed(2) && dr > 0;
+  $('#jeBalMsg').innerHTML = ok ? '<span class="cr">Balanced ✓</span>' : '<span class="dr">Out of balance</span>';
+  $('#jeSubmit').disabled = !ok;
+  return ok;
+}
+$('#jeForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!jeTotals()) return say('jeMsg', 'Debits must equal credits.', 1);
+  try {
+    const r = await post('/api/entries', { entry_date: $('#jeDate').value, memo: $('#jeMemo').value, lines: jeReadLines() });
+    say('jeMsg', `Entry #${r.id} posted.`);
+    $('#jeLines').innerHTML = ''; addJeLine(); addJeLine(); jeTotals(); $('#jeMemo').value = '';
+    loadJournal();
+  } catch (err) { say('jeMsg', err.message, 1); }
+};
+async function loadJournal() {
+  const rows = await api('/api/entries');
+  $('#jeBody').innerHTML = rows.map(j => `
+    <tr>
+      <td class="num">${j.id}</td><td>${d10(j.entry_date)}</td>
+      <td>${esc(j.memo || '')}${j.reverses_id ? ` <span class="chip warn">reverses #${j.reverses_id}</span>` : ''}</td>
+      <td><span class="chip">${esc(j.source)}</span></td>
+      <td class="num">${money(j.total)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm ghost" onclick="toggleJeDetail(${j.id})">Lines</button>
+        <button class="btn sm ghost" onclick="reverseJe(${j.id})">Reverse</button>
+        <button class="btn sm ghost" onclick="attachJe(${j.id})">Receipt</button>
+      </td>
+    </tr>
+    <tr id="jeDet${j.id}" style="display:none"><td></td><td colspan="5">
+      ${j.lines.map(l => `<div class="sm-t">${esc(l.account)} ${l.payee ? '· ' + esc(l.payee) : ''} —
+        ${+l.debit ? '<span class="dr">DR ' + money(l.debit) + '</span>' : '<span class="cr">CR ' + money(l.credit) + '</span>'}
+        ${l.memo ? '<span class="mut">· ' + esc(l.memo) + '</span>' : ''}</div>`).join('')}
+      <div id="jeAtt${j.id}" class="sm-t mut"></div>
+    </td></tr>`).join('') || '<tr><td colspan="6" class="mut">No entries yet.</td></tr>';
+}
+async function toggleJeDetail(id) {
+  const el = $('#jeDet' + id);
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+  if (el.style.display === '') {
+    const atts = await api(`/api/entries/${id}/attachments`).catch(() => []);
+    $('#jeAtt' + id).innerHTML = atts.length
+      ? 'Receipts: ' + atts.map(a => `<a href="/api/attachments/${a.id}" target="_blank">${esc(a.filename)}</a>`).join(' · ') : '';
+  }
+}
+async function reverseJe(id) {
+  if (!confirm(`Post a reversing entry for #${id}? The original stays on the books.`)) return;
+  try { const r = await post(`/api/entries/${id}/reverse`, {}); say('jeMsg', `Reversal #${r.id} posted for #${id}.`); loadJournal(); }
+  catch (e) { say('jeMsg', e.message, 1); }
+}
+function attachJe(id) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.onchange = async () => {
+    const fd = new FormData(); fd.append('file', inp.files[0]);
+    try { await api(`/api/entries/${id}/attach`, { method: 'POST', body: fd }); say('jeMsg', `Receipt attached to #${id}.`); }
+    catch (e) { say('jeMsg', e.message, 1); }
+  };
+  inp.click();
+}
+
+/* ---------- banking ---------- */
+$('#impForm').onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData();
+  fd.append('file', $('#impFile').files[0]);
+  fd.append('account_id', $('#impAcct').value);
+  fd.append('map_date', $('#mDate').value); fd.append('map_description', $('#mDesc').value);
+  if ($('#mAmt').value) fd.append('map_amount', $('#mAmt').value);
+  if ($('#mDr').value) fd.append('map_debit', $('#mDr').value);
+  if ($('#mCr').value) fd.append('map_credit', $('#mCr').value);
+  try {
+    const r = await api('/api/import', { method: 'POST', body: fd });
+    say('impMsg', `${r.format.toUpperCase()}: imported ${r.inserted}, skipped ${r.dupes} duplicates.`);
+    loadUncat();
+  } catch (err) { say('impMsg', err.message, 1); }
+};
+async function runRules() {
+  try { const r = await post(`/api/import/categorize/${$('#impAcct').value}`, {});
+    say('bnkMsg', `Rules posted ${r.matched}; ${r.remaining} remain.`); loadUncat();
+  } catch (e) { say('bnkMsg', e.message, 1); }
+}
+async function runMatch() {
+  try { const r = await post(`/api/recon/match/${$('#impAcct').value}`, {});
+    say('bnkMsg', `Auto-matched ${r.auto}; ${r.suggestions.length} ambiguous; ${r.unmatched.length} unmatched.`); loadUncat();
+  } catch (e) { say('bnkMsg', e.message, 1); }
+}
+async function aiSuggest() {
+  say('bnkMsg', 'Asking AI…');
+  try {
+    const r = await post(`/api/ai/suggest/${$('#impAcct').value}`, {});
+    if (!r.suggestions.length) return say('bnkMsg', 'Nothing to suggest.');
+    for (const s of r.suggestions) {
+      const sel = $('#cat' + s.id);
+      if (sel && s.suggested_account_id) sel.value = s.suggested_account_id;
+    }
+    say('bnkMsg', `AI filled ${r.suggestions.length} category suggestions — review and Post.`);
+  } catch (e) { say('bnkMsg', e.message, 1); }
+}
+async function loadUncat() {
+  const rows = await api(`/api/import/uncategorized/${$('#impAcct').value}`).catch(() => []);
+  const opts = acctOpts(S.accounts.filter(a => a.type === 'income' || a.type === 'expense')) + acctOpts(S.accounts.filter(a => !['income','expense'].includes(a.type)));
+  $('#uncatBody').innerHTML = rows.map(t => `<tr>
+    <td>${d10(t.txn_date)}</td><td>${esc(t.description)}</td>
+    <td class="num ${+t.amount < 0 ? 'dr' : 'cr'}">${money(t.amount)}</td>
+    <td><select id="cat${t.id}">${opts}</select></td>
+    <td><select id="pye${t.id}">${payeeOpts(true)}</select></td>
+    <td><button class="btn sm" onclick="postTxn(${t.id})">Post</button></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="mut">Nothing uncategorized 🎉</td></tr>';
+}
+async function postTxn(id) {
+  try {
+    await post(`/api/import/txn/${id}/post`, { category_account_id: +$('#cat' + id).value, payee_id: +$('#pye' + id).value || null });
+    loadUncat();
+  } catch (e) { say('bnkMsg', e.message, 1); }
+}
+$('#reconForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/recon/sessions', { account_id: +$('#rcAcct').value, statement_date: $('#rcDate').value, statement_balance: +$('#rcBal').value });
+    say('rcMsg', 'Session started — clear items in the register, then Close.');
+    loadReconSessions();
+  } catch (err) { say('rcMsg', err.message, 1); }
+};
+async function loadReconSessions() {
+  const rows = await api('/api/recon/sessions').catch(() => []);
+  $('#rcBody').innerHTML = rows.map(s => `<tr>
+    <td class="num">${s.id}</td><td>${esc(s.account_name)}</td><td>${d10(s.statement_date)}</td>
+    <td class="num">${money(s.statement_balance)}</td>
+    <td><span class="chip ${s.status === 'closed' ? 'ok' : 'warn'}">${s.status}</span></td>
+    <td>${s.status === 'open' ? `<button class="btn sm" onclick="closeRecon(${s.id})">Close</button>` : d10(s.closed_at)}</td>
+  </tr>`).join('') || '<tr><td colspan="6" class="mut">No sessions yet.</td></tr>';
+}
+async function closeRecon(id) {
+  try { const r = await post(`/api/recon/sessions/${id}/close`, {});
+    say('rcMsg', `Reconciled ✓ cleared balance $${money(r.cleared_balance)}.`); loadReconSessions();
+  } catch (e) { say('rcMsg', e.message, 1); }
+}
+async function loadBanking() { loadUncat(); loadReconSessions(); }
+
+/* ---------- checks ---------- */
+$('#chkForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await post('/api/checks', {
+      account_id: +$('#chkAcct').value, payee_id: +$('#chkPayee').value, expense_account_id: +$('#chkExp').value,
+      amount: +$('#chkAmt').value, date: $('#chkDate').value, memo: $('#chkMemo').value });
+    say('chkMsg', `Check #${r.check_no} saved.`); $('#chkAmt').value = ''; loadChecks();
+  } catch (err) { say('chkMsg', err.message, 1); }
+};
+async function loadChecks() {
+  const rows = await api('/api/checks');
+  $('#chkBody').innerHTML = rows.map(c => `<tr>
+    <td><input type="checkbox" class="pick" value="${c.id}" ${c.status === 'void' ? 'disabled' : ''}></td>
+    <td class="num">${c.check_no}</td><td>${d10(c.date)}</td><td>${esc(c.payee_name)}</td><td>${esc(c.account_name)}</td>
+    <td class="num">${money(c.amount)}</td>
+    <td><span class="chip ${c.status === 'void' ? 'bad' : c.status === 'printed' ? 'ok' : ''}">${c.status}</span></td>
+    <td>${c.status !== 'void' ? `<button class="btn sm ghost" onclick="voidChk(${c.id})">Void</button>` : ''}</td>
+  </tr>`).join('') || '<tr><td colspan="8" class="mut">No checks written yet.</td></tr>';
+}
+function printSelected() {
+  const ids = $$('.pick:checked').map(x => x.value);
+  if (!ids.length) return say('chkMsg', 'Select at least one check.', 1);
+  window.open(`/api/checks/print?ids=${ids.join(',')}`, '_blank');
+  setTimeout(loadChecks, 1500);
+}
+async function voidChk(id) {
+  if (!confirm('Void this check? A reversing entry will be posted.')) return;
+  try { await post(`/api/checks/${id}/void`, {}); loadChecks(); } catch (e) { say('chkMsg', e.message, 1); }
+}
+
+/* ---------- invoices ---------- */
+$('#invForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await post('/api/invoices', {
+      customer_id: +$('#invCust').value, revenue_account_id: +$('#invRev').value, subtotal: +$('#invSub').value,
+      tax_rate_id: $('#invTax').value ? +$('#invTax').value : null,
+      invoice_date: $('#invDate').value, due_date: $('#invDue').value, memo: $('#invMemo').value });
+    say('invMsg', `Invoice #${r.id} created — total $${money(r.total)}.`); $('#invSub').value = ''; loadInvoices();
+  } catch (err) { say('invMsg', err.message, 1); }
+};
+async function loadInvoices() {
+  const rows = await api('/api/invoices');
+  $('#invBody').innerHTML = rows.map(i => `<tr>
+    <td class="num">${i.id}</td><td>${esc(i.customer)}</td><td>${d10(i.invoice_date)}</td><td>${d10(i.due_date)}</td>
+    <td class="num">${money(i.subtotal)}</td><td class="num">${money(i.tax_amount)}</td><td class="num">${money(i.total)}</td>
+    <td><span class="chip ${i.status === 'paid' ? 'ok' : i.status === 'void' ? 'bad' : 'warn'}">${i.status}</span></td>
+    <td>${i.status === 'open' ? `<button class="btn sm" onclick="payInvoice(${i.id})">Record payment</button>` : ''}</td>
+  </tr>`).join('') || '<tr><td colspan="9" class="mut">No invoices yet.</td></tr>';
+}
+async function payInvoice(id) {
+  try { await post(`/api/invoices/${id}/pay`, { cash_account_id: +$('#invCash').value });
+    say('invMsg', `Invoice #${id} paid into ${esc($('#invCash').selectedOptions[0].text)}.`); loadInvoices(); loadArAging();
+  } catch (e) { say('invMsg', e.message, 1); }
+}
+const agingTable = rows => rows.length ? `<table style="margin-top:10px"><thead><tr><th>Party</th><th>Due</th><th class="num">Amount</th><th>Bucket</th></tr></thead><tbody>` +
+  rows.map(r => `<tr><td>${esc(r.name)}</td><td>${d10(r.due_date)}</td><td class="num">${money(r.total)}</td>
+  <td><span class="chip ${r.bucket === 'current' ? 'ok' : r.bucket === '90+' ? 'bad' : 'warn'}">${r.bucket}</span></td></tr>`).join('') +
+  `</tbody></table>` : '<p class="mut sm-t">Nothing open.</p>';
+async function loadArAging() { $('#arAgingBox').innerHTML = '<h2>A/R aging</h2>' + agingTable(await api('/api/reports/ar-aging')); }
+async function loadApAging() { $('#apAgingBox').innerHTML = '<h2>A/P aging</h2>' + agingTable(await api('/api/reports/ap-aging')); }
+
+/* ---------- bills ---------- */
+$('#billForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await post('/api/bills', {
+      vendor_id: +$('#billVend').value, expense_account_id: +$('#billExp').value, amount: +$('#billAmt').value,
+      bill_date: $('#billDate').value, due_date: $('#billDue').value, memo: $('#billMemo').value });
+    say('billMsg', `Bill #${r.id} created.`); $('#billAmt').value = ''; loadBills();
+  } catch (err) { say('billMsg', err.message, 1); }
+};
+async function loadBills() {
+  const rows = await api('/api/bills');
+  $('#billBody').innerHTML = rows.map(b => `<tr>
+    <td class="num">${b.id}</td><td>${esc(b.vendor)}</td><td>${d10(b.bill_date)}</td><td>${d10(b.due_date)}</td>
+    <td class="num">${money(b.amount)}</td>
+    <td><span class="chip ${b.status === 'paid' ? 'ok' : b.status === 'void' ? 'bad' : 'warn'}">${b.status}</span></td>
+    <td>${b.status === 'open' ? `<button class="btn sm" onclick="payBill(${b.id})">Pay</button>` : ''}</td>
+  </tr>`).join('') || '<tr><td colspan="7" class="mut">No bills yet.</td></tr>';
+}
+async function payBill(id) {
+  try { await post(`/api/bills/${id}/pay`, { cash_account_id: +$('#billCash').value });
+    say('billMsg', `Bill #${id} paid.`); loadBills(); loadApAging();
+  } catch (e) { say('billMsg', e.message, 1); }
+}
+
+/* ---------- payroll ---------- */
+$('#empForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/employees', {
+      first_name: $('#eFn').value, last_name: $('#eLn').value, email: $('#eEmail').value || null,
+      pay_type: $('#eType').value, pay_rate: +$('#eRate').value, pay_periods_per_year: +$('#ePer').value || 26,
+      fed_wh_pct: +$('#eFed').value, state_wh_pct: +$('#eSt').value,
+      bank_routing: $('#eRout').value || null, bank_account: $('#eAcct').value || null });
+    say('prMsg', 'Employee added.'); loadPayrollView();
+  } catch (err) { say('prMsg', err.message, 1); }
+};
+$('#prForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const items = $$('#prItems tr').filter(tr => tr.querySelector('[data-f=inc]').checked).map(tr => {
+      const hoursEl = tr.querySelector('[data-f=hrs]');
+      return { employee_id: +tr.dataset.emp, ...(hoursEl ? { hours: +hoursEl.value || 0 } : {}) };
+    });
+    if (!items.length) return say('prMsg', 'Select at least one employee.', 1);
+    const r = await post('/api/payroll/runs', {
+      pay_date: $('#prDate').value, period_start: $('#prStart').value, period_end: $('#prEnd').value, items });
+    say('prMsg', `Draft run #${r.id} — gross $${money(r.items.reduce((s, i) => s + +i.gross, 0))}. Post it below when ready.`);
+    loadPayrollView();
+  } catch (err) { say('prMsg', err.message, 1); }
+};
+async function loadPayrollView() {
+  if (S.me.role === 'employee') {
+    $('#prAdminOnly').style.display = 'none'; $('#prPortal').style.display = '';
+    const stubs = await api('/api/my/paystubs').catch(() => []);
+    $('#stubBody').innerHTML = stubs.map(s => `<tr>
+      <td>${d10(s.pay_date)}</td><td>${d10(s.period_start)} – ${d10(s.period_end)}</td>
+      <td class="num">${money(s.gross)}</td><td class="num">${money(s.fed_wh)}</td><td class="num">${money(s.state_wh)}</td>
+      <td class="num">${money(s.ss_ee)}</td><td class="num">${money(s.med_ee)}</td><td class="num"><b>${money(s.net)}</b></td>
+    </tr>`).join('') || '<tr><td colspan="8" class="mut">No paystubs yet.</td></tr>';
+    return;
+  }
+  S.employees = await api('/api/employees').catch(() => []);
+  $('#empBody').innerHTML = S.employees.map(x => `<tr>
+    <td>${esc(x.first_name)} ${esc(x.last_name)}</td><td>${x.pay_type}</td>
+    <td class="num">${money(x.pay_rate)}</td>
+    <td>${x.ach_ready ? '<span class="chip ok">ready</span>' : '<span class="chip">no bank info</span>'}</td>
+    <td>${x.active ? 'yes' : 'no'}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">No employees yet.</td></tr>';
+  $('#prItems').innerHTML = S.employees.filter(x => x.active).map(x => `
+    <tr data-emp="${x.id}">
+      <td><input type="checkbox" data-f="inc" checked></td>
+      <td>${esc(x.first_name)} ${esc(x.last_name)}</td><td>${x.pay_type}</td>
+      <td class="num">${x.pay_type === 'hourly' ? '<input type="number" step="0.01" data-f="hrs" value="80" style="width:90px">' : '—'}</td>
+    </tr>`).join('');
+  $('#ivEmp').innerHTML = '<option value="">—</option>' +
+    S.employees.map(x => `<option value="${x.id}">${esc(x.first_name)} ${esc(x.last_name)}</option>`).join('');
+  const runs = await api('/api/payroll/runs').catch(() => []);
+  $('#prBody').innerHTML = runs.map(r => `<tr>
+    <td class="num">${r.id}</td><td>${d10(r.pay_date)}</td><td>${d10(r.period_start)} – ${d10(r.period_end)}</td>
+    <td><span class="chip ${r.status === 'draft' ? 'warn' : 'ok'}">${r.status}</span></td>
+    <td style="white-space:nowrap">${r.status === 'draft'
+      ? `<button class="btn sm" onclick="postRun(${r.id})">Post to books</button>`
+      : `<a href="/api/payroll/runs/${r.id}/paystubs.pdf" target="_blank">Paystubs</a> ·
+         <a href="/api/payroll/runs/${r.id}/nacha.ach">ACH file</a>`}</td>
+  </tr>`).join('') || '<tr><td colspan="5" class="mut">No runs yet.</td></tr>';
+}
+async function postRun(id) {
+  try {
+    const r = await post(`/api/payroll/runs/${id}/post`, { cash_account_id: +$('#prCash').value });
+    say('prMsg', `Run #${id} posted — net pay $${money(r.totals.net)}.`); loadPayrollView();
+  } catch (e) { say('prMsg', e.message, 1); }
+}
+async function load941() {
+  try {
+    const r = await api(`/api/payroll/941/${$('#prYear').value}/${$('#prQtr').value}`);
+    $('#prTaxBox').innerHTML = `<table style="margin-top:10px"><thead><tr><th>941 — Q${$('#prQtr').value} ${$('#prYear').value}</th><th class="num">Amount</th></tr></thead><tbody>
+      <tr><td>Employees paid</td><td class="num">${r.employees}</td></tr>
+      <tr><td>Wages (line 2)</td><td class="num">${money(r.wages)}</td></tr>
+      <tr><td>Federal income tax withheld (line 3)</td><td class="num">${money(r.fed_wh)}</td></tr>
+      <tr><td>Social Security (EE+ER, line 5a col 2)</td><td class="num">${money(r.ss_total)}</td></tr>
+      <tr><td>Medicare (EE+ER, line 5c col 2)</td><td class="num">${money(r.med_total)}</td></tr></tbody></table>`;
+  } catch (e) { say('prMsg', e.message, 1); }
+}
+async function loadW2() {
+  try {
+    const rows = await api(`/api/payroll/w2/${$('#prYear').value}`);
+    $('#prTaxBox').innerHTML = `<table style="margin-top:10px"><thead><tr><th>Employee (W-2 ${$('#prYear').value})</th>
+      <th class="num">Box 1 wages</th><th class="num">Box 2 fed</th><th class="num">Box 4 SS</th><th class="num">Box 6 Medicare</th><th class="num">Box 17 state</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${esc(r.first_name)} ${esc(r.last_name)}</td>
+        <td class="num">${money(r.box1_wages)}</td><td class="num">${money(r.box2_fed)}</td>
+        <td class="num">${money(r.box4_ss_tax)}</td><td class="num">${money(r.box6_med_tax)}</td>
+        <td class="num">${money(r.box17_state)}</td></tr>`).join('') + '</tbody></table>';
+  } catch (e) { say('prMsg', e.message, 1); }
+}
+
+/* ---------- fleet & assets ---------- */
+$('#astForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/assets', {
+      name: $('#aNm').value, category: $('#aCat').value, vin: $('#aVin').value || null, plate: $('#aPlate').value || null,
+      purchase_date: $('#aDate').value, cost: +$('#aCost').value, salvage: +$('#aSalv').value || 0,
+      life_months: +$('#aLife').value, paid_from_account_id: $('#aPaid').value ? +$('#aPaid').value : null });
+    say('astMsg', 'Asset added.'); loadAssets();
+  } catch (err) { say('astMsg', err.message, 1); }
+};
+async function loadAssets() {
+  const rows = await api('/api/assets').catch(() => []);
+  $('#astBody').innerHTML = rows.map(a => `<tr>
+    <td>${esc(a.name)} ${a.vin ? `<span class="mut sm-t">VIN ${esc(a.vin)}</span>` : ''} ${a.plate ? `<span class="chip">${esc(a.plate)}</span>` : ''}</td>
+    <td>${a.category}</td><td>${d10(a.purchase_date)}</td>
+    <td class="num">${money(a.cost)}</td><td class="num">${money(a.accumulated)}</td>
+    <td class="num">${money(a.net_book_value)}</td><td>${a.posted_through ? d10(a.posted_through) : '—'}</td>
+    <td><button class="btn sm ghost" onclick="openService(${a.id}, '${esc(a.name).replace(/'/g, "\\'")}')">Service log</button></td>
+  </tr>`).join('') || '<tr><td colspan="8" class="mut">No assets yet.</td></tr>';
+}
+async function runDep() {
+  try {
+    const r = await post('/api/assets/run-depreciation', { as_of: $('#depThru').value || undefined });
+    say('astMsg', `${r.entries_posted} depreciation entries · $${money(r.total_depreciation)} posted.`); loadAssets();
+  } catch (e) { say('astMsg', e.message, 1); }
+}
+async function openService(id, name) {
+  const rows = await api(`/api/assets/${id}/service`).catch(() => []);
+  $('#svcBox').innerHTML = `
+    <h2>Service log — ${esc(name)}</h2>
+    <form onsubmit="return addService(event, ${id})">
+      <label>Date <input type="date" data-f="d" value="${today()}" required></label>
+      <label>Odometer <input type="number" data-f="o"></label>
+      <label>Description <input data-f="ds" placeholder="Oil change, brakes…" required></label>
+      <label>Cost <input type="number" step="0.01" data-f="c"></label>
+      <button class="btn full">Log service</button>
+    </form>
+    <table><thead><tr><th>Date</th><th class="num">Odometer</th><th>Description</th><th class="num">Cost</th></tr></thead><tbody>` +
+    (rows.map(s => `<tr><td>${d10(s.service_date)}</td><td class="num">${s.odometer ?? ''}</td><td>${esc(s.description)}</td><td class="num">${s.cost ? money(s.cost) : ''}</td></tr>`).join('') ||
+     '<tr><td colspan="4" class="mut">No service records.</td></tr>') + '</tbody></table>';
+}
+async function addService(e, id) {
+  e.preventDefault();
+  const f = e.target, v = s => f.querySelector(`[data-f=${s}]`).value;
+  try {
+    await post(`/api/assets/${id}/service`, { service_date: v('d'), odometer: +v('o') || null, description: v('ds'), cost: +v('c') || null });
+    openService(id, f.closest('#svcBox').querySelector('h2').textContent.replace('Service log — ', ''));
+  } catch (err) { say('astMsg', err.message, 1); }
+  return false;
+}
+
+/* ---------- mileage ---------- */
+$('#miForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/mileage', { trip_date: $('#miDate').value, miles: +$('#miMiles').value, purpose: $('#miPurp').value, rate: +$('#miRate').value || undefined });
+    say('miMsg', 'Trip logged.'); $('#miMiles').value = ''; $('#miPurp').value = ''; loadMileage();
+  } catch (err) { say('miMsg', err.message, 1); }
+};
+async function loadMileage() {
+  const rows = await api('/api/mileage');
+  $('#miBody').innerHTML = rows.map(m => `<tr>
+    <td>${d10(m.trip_date)}</td><td>${esc(m.purpose)}</td><td class="num">${m.miles}</td>
+    <td class="num">${Number(m.rate).toFixed(3)}</td><td class="num">${money(m.miles * m.rate)}</td>
+  </tr>`).join('') || '<tr><td colspan="5" class="mut">No trips logged.</td></tr>';
+}
+async function loadMiYear() {
+  try {
+    const r = await api(`/api/reports/mileage/${$('#miYear').value}`);
+    say('miSum', `${r.trips || 0} trips · ${r.miles || 0} miles · $${money(r.deduction)} deduction`);
+  } catch (e) { say('miSum', e.message, 1); }
+}
+
+/* ---------- recurring ---------- */
+function addRecLine() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><select data-f="account">${acctOpts(S.accounts)}</select></td>
+    <td><input type="number" step="0.01" min="0" data-f="debit"></td>
+    <td><input type="number" step="0.01" min="0" data-f="credit"></td>
+    <td><button type="button" class="btn sm ghost" onclick="this.closest('tr').remove()">×</button></td>`;
+  $('#recLines').appendChild(tr);
+}
+$('#recForm').onsubmit = async e => {
+  e.preventDefault();
+  const lines = $$('#recLines tr').map(tr => ({
+    account_id: +tr.querySelector('[data-f=account]').value,
+    debit: +tr.querySelector('[data-f=debit]').value || 0,
+    credit: +tr.querySelector('[data-f=credit]').value || 0
+  })).filter(l => l.debit || l.credit);
+  try {
+    await post('/api/recurring', { name: $('#rcNm').value, memo: $('#rcMemo').value, frequency: $('#rcFreq').value, next_date: $('#rcNext').value, lines });
+    say('recMsg', 'Template saved.'); $('#recLines').innerHTML = ''; addRecLine(); addRecLine(); loadRecurring();
+  } catch (err) { say('recMsg', err.message, 1); }
+};
+async function loadRecurring() {
+  const rows = await api('/api/recurring');
+  $('#recBody').innerHTML = rows.map(t => `<tr>
+    <td>${esc(t.name)} <span class="mut sm-t">${esc(t.memo || '')}</span></td><td>${t.frequency}</td><td>${d10(t.next_date)}</td>
+    <td><span class="chip ${t.active ? 'ok' : ''}">${t.active ? 'active' : 'paused'}</span></td>
+    <td><button class="btn sm ghost" onclick="toggleRec(${t.id})">${t.active ? 'Pause' : 'Resume'}</button></td>
+  </tr>`).join('') || '<tr><td colspan="5" class="mut">No templates.</td></tr>';
+}
+async function toggleRec(id) { await post(`/api/recurring/${id}/toggle`, {}); loadRecurring(); }
+async function runRecurring() {
+  try { const r = await post('/api/recurring/run', {}); say('recMsg', `${r.posted} entries posted from ${r.templates} due templates.`); loadRecurring(); }
+  catch (e) { say('recMsg', e.message, 1); }
+}
+
+/* ---------- reports ---------- */
+function rpt(head, rows) { $('#rptHead').innerHTML = head; $('#rptBody').innerHTML = rows; $('#rpt1099Links').innerHTML = ''; }
+const range = () => [$('#rptFrom').value || '1900-01-01', $('#rptTo').value || '2999-12-31'];
+async function loadPL() {
+  const [f, t] = range();
+  const rows = await api(`/api/reports/pl?from=${f}&to=${t}`);
+  const inc = rows.filter(r => r.type === 'income').reduce((s, r) => s + +r.amount, 0);
+  const exp = rows.filter(r => r.type === 'expense').reduce((s, r) => s + +r.amount, 0);
+  rpt('<tr><th>Profit &amp; Loss</th><th>Type</th><th class="num">Amount</th></tr>',
+    rows.map(r => `<tr><td>${esc(r.code)} ${esc(r.name)}</td><td>${r.type}</td><td class="num">${money(r.amount)}</td></tr>`).join('') +
+    `<tr><td><b>Total income</b></td><td></td><td class="num"><b>${money(inc)}</b></td></tr>
+     <tr><td><b>Total expenses</b></td><td></td><td class="num"><b>${money(exp)}</b></td></tr>
+     <tr><td><b>Net income</b></td><td></td><td class="num ${inc - exp >= 0 ? 'cr' : 'dr'}"><b>${money(inc - exp)}</b></td></tr>`);
+}
+async function loadPLCompare() {
+  const [f, t] = range();
+  const f2 = $('#rptFrom2').value || '1900-01-01', t2 = $('#rptTo2').value || '2999-12-31';
+  const rows = await api(`/api/reports/pl-compare?from=${f}&to=${t}&from2=${f2}&to2=${t2}`);
+  rpt('<tr><th>Account</th><th>Type</th><th class="num">Period 1</th><th class="num">Period 2</th><th class="num">Change</th></tr>',
+    rows.map(r => `<tr><td>${esc(r.code)} ${esc(r.name)}</td><td>${r.type}</td>
+      <td class="num">${money(r.period1)}</td><td class="num">${money(r.period2)}</td>
+      <td class="num ${r.period1 - r.period2 >= 0 ? 'cr' : 'dr'}">${money(r.period1 - r.period2)}</td></tr>`).join(''));
+}
+async function loadBS() {
+  const rows = await api(`/api/reports/balance-sheet?asOf=${$('#rptTo').value || today()}`);
+  rpt('<tr><th>Balance sheet</th><th>Type</th><th class="num">Balance</th></tr>',
+    rows.map(r => `<tr><td>${esc(r.code)} ${esc(r.name)}</td><td>${r.type}</td><td class="num">${money(r.balance)}</td></tr>`).join(''));
+}
+async function loadTB() {
+  const rows = await api(`/api/reports/trial-balance?asOf=${$('#rptTo').value || today()}`);
+  rpt('<tr><th>Trial balance</th><th class="num">Debits</th><th class="num">Credits</th><th class="num">Balance</th></tr>',
+    rows.map(r => `<tr><td>${esc(r.code)} ${esc(r.name)}</td><td class="num">${money(r.debits)}</td><td class="num">${money(r.credits)}</td><td class="num">${money(r.balance)}</td></tr>`).join(''));
+}
+async function loadCF() {
+  const [f, t] = range();
+  const rows = await api(`/api/reports/cash-flow?from=${f}&to=${t}`);
+  rpt('<tr><th>Cash flow (by counter-account)</th><th>Type</th><th class="num">Cash impact</th></tr>',
+    rows.map(r => `<tr><td>${esc(r.code)} ${esc(r.name)}</td><td>${r.type}</td>
+      <td class="num ${+r.cash_impact >= 0 ? 'cr' : 'dr'}">${money(r.cash_impact)}</td></tr>`).join(''));
+}
+async function loadSalesTax() {
+  const [f, t] = range();
+  const rows = await api(`/api/reports/sales-tax?from=${f}&to=${t}`);
+  rpt('<tr><th>Jurisdiction</th><th>Rate name</th><th class="num">Invoices</th><th class="num">Tax collected</th></tr>',
+    rows.map(r => `<tr><td>${esc(r.jurisdiction)}</td><td>${esc(r.name)}</td><td class="num">${r.invoices}</td><td class="num">${money(r.collected)}</td></tr>`).join('') ||
+    '<tr><td colspan="4" class="mut">No taxed invoices in range.</td></tr>');
+}
+async function load1099() {
+  const y = ($('#rptTo').value || today()).slice(0, 4);
+  const rows = await api(`/api/reports/1099/${y}`);
+  rpt(`<tr><th>1099-NEC payees (${y}, ≥ $600)</th><th>TIN</th><th class="num">Total paid</th></tr>`,
+    rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.tin ? esc(r.tin) : '<span class="chip bad">missing — collect W-9</span>'}</td><td class="num">${money(r.total_paid)}</td></tr>`).join('') ||
+    `<tr><td colspan="3" class="mut">No 1099-tracked payees over $600 for ${y}.</td></tr>`);
+  $('#rpt1099Links').innerHTML =
+    `<a class="btn sm ghost" style="text-decoration:none" href="/api/reports/1099/${y}/pdf" target="_blank">1099 PDFs</a>
+     <a class="btn sm ghost" style="text-decoration:none" href="/api/reports/1099/${y}/iris.csv">IRIS CSV</a>`;
+}
+
+/* ---------- team ---------- */
+$('#invtForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await post('/api/invites', { email: $('#ivEmail').value, role: $('#ivRole').value, employee_id: $('#ivEmp').value ? +$('#ivEmp').value : null });
+    say('tmMsg', `Send this link: ${location.origin}${r.accept_url}`); loadTeam();
+  } catch (err) { say('tmMsg', err.message, 1); }
+};
+async function loadTeam() {
+  const users = await api('/api/users').catch(() => null);
+  $('#usrBody').innerHTML = users
+    ? users.map(u => `<tr><td>${esc(u.email)}</td><td><span class="chip">${u.role}</span></td><td>${d10(u.created_at)}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="mut">Admin access required.</td></tr>';
+  const aud = await api('/api/audit').catch(() => []);
+  $('#audBody').innerHTML = aud.slice(0, 100).map(a => `<tr>
+    <td style="white-space:nowrap">${String(a.at).slice(0, 16).replace('T', ' ')}</td>
+    <td>${esc(a.email || '')}</td><td class="sm-t">${esc(a.action)}</td><td class="sm-t mut">${esc(a.record || '')}</td>
+  </tr>`).join('') || '<tr><td colspan="4" class="mut">No audit records.</td></tr>';
+}
+
+/* ---------- settings ---------- */
+$('#acctForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/accounts', { code: $('#aCode').value, name: $('#aName').value, type: $('#aType').value,
+      is_cash: $('#aCash').value === 'true', bank_routing: $('#aRout').value || null,
+      bank_account: $('#aBank').value || null, next_check_no: +$('#aNext').value || null });
+    say('setMsg', 'Account added.'); await refreshRefs(); loadSettings();
+  } catch (err) { say('setMsg', err.message, 1); }
+};
+$('#payeeForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/payees', { name: $('#pName').value, address1: $('#pAddr').value, city: $('#pCity').value,
+      state: $('#pState').value, zip: $('#pZip').value, tin: $('#pTin').value || null, track_1099: $('#p1099').value === 'true' });
+    say('setMsg', 'Payee added.'); await refreshRefs(); loadSettings();
+  } catch (err) { say('setMsg', err.message, 1); }
+};
+$('#taxForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/tax-rates', { name: $('#txNm').value, jurisdiction: $('#txJur').value, rate: +$('#txRate').value });
+    say('setMsg', 'Tax rate added.'); await refreshRefs(); loadSettings();
+  } catch (err) { say('setMsg', err.message, 1); }
+};
+$('#ruleForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await post('/api/rules', { pattern: $('#rPat').value, account_id: +$('#rAcct').value, payee_id: +$('#rPayee').value || null });
+    say('setMsg', 'Rule added.'); loadSettings();
+  } catch (err) { say('setMsg', err.message, 1); }
+};
+async function loadSettings() {
+  $('#coaBody').innerHTML = S.accounts.map(a => `<tr><td>${esc(a.code)}</td><td>${esc(a.name)}</td><td>${a.type}</td><td>${a.is_cash ? '✓' : ''}</td></tr>`).join('');
+  $('#payeeBody').innerHTML = S.payees.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.city || '')}</td><td>${p.track_1099 ? '✓' : ''}</td><td>${esc(p.tin || '')}</td></tr>`).join('') ||
+    '<tr><td colspan="4" class="mut">Add customers &amp; vendors here first.</td></tr>';
+  $('#taxBody').innerHTML = S.taxes.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.jurisdiction)}</td><td class="num">${(t.rate * 100).toFixed(3)}%</td></tr>`).join('') ||
+    '<tr><td colspan="3" class="mut">No tax rates.</td></tr>';
+  const rules = await api('/api/rules').catch(() => []);
+  const byId = Object.fromEntries(S.accounts.map(a => [a.id, a.code + ' ' + a.name]));
+  $('#ruleBody').innerHTML = rules.map(r => `<tr><td class="sm-t" style="font-family:ui-monospace,monospace">${esc(r.pattern)}</td><td>${esc(byId[r.account_id] || r.account_id)}</td><td class="num">${r.priority}</td></tr>`).join('') ||
+    '<tr><td colspan="3" class="mut">No rules.</td></tr>';
+}
+
+/* ---------- auth & boot ---------- */
+let registering = false;
+$('#regToggle').onclick = e => {
+  e.preventDefault(); registering = !registering;
+  $('#orgRow').style.display = registering ? 'flex' : 'none';
+  $('#regToggle').textContent = registering ? 'Have an account? Sign in' : 'New company? Create your books';
+  $('#loginForm button').textContent = registering ? 'Create company' : 'Sign in';
+};
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    if (registering)
+      await post('/api/auth/register', { org_name: $('#lgOrg').value, email: $('#lgEmail').value, password: $('#lgPw').value });
+    else
+      await post('/api/auth/login', { email: $('#lgEmail').value, password: $('#lgPw').value });
+    location.href = '/';
+  } catch (err) { say('lgMsg', err.message, 1); }
+};
+$('#inviteForm').onsubmit = async e => {
+  e.preventDefault();
+  const token = new URLSearchParams(location.search).get('token');
+  try { await post('/api/auth/accept-invite', { token, password: $('#ivPw').value }); location.href = '/'; }
+  catch (err) { say('ivMsg', err.message, 1); }
+};
+$('#logoutBtn').onclick = async () => { await post('/api/auth/logout', {}); location.href = '/'; };
+
+function setDefaults() {
+  const t = today();
+  for (const id of ['jeDate','chkDate','invDate','billDate','prDate','miDate','aDate','rcDate','rcNext'])
+    { const el = $('#'+id); if (el && !el.value) el.value = t; }
+  $('#prYear').value = $('#miYear').value = t.slice(0, 4);
+  const due = new Date(); due.setDate(due.getDate() + 30);
+  $('#invDue').value = $('#billDue').value = due.toISOString().slice(0, 10);
+}
+
+async function boot() {
+  $('#authWrap').classList.remove('on');
+  $('#app').classList.add('on');
+  $('#whoEmail').textContent = S.me.email;
+  $('#whoRole').textContent = S.me.role;
+  setDefaults();
+  if (S.me.role === 'employee') {
+    $$('#nav button').forEach(b => { if (b.dataset.v !== 'payroll') b.style.display = 'none'; });
+    $$('#nav .navgrp').forEach(g => g.style.display = 'none');
+    $$('main section').forEach(s => s.classList.toggle('on', s.id === 'payroll'));
+    $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === 'payroll'));
+    loadPayrollView();
+    return;
+  }
+  await refreshRefs();
+  S.ai = (await api('/api/ai/status').catch(() => ({ enabled: false }))).enabled;
+  $('#aiBtn').style.display = S.ai ? '' : 'none';
+  addJeLine(); addJeLine(); jeTotals();
+  addRecLine(); addRecLine();
+  loadDashboard();
+}
+
+(async () => {
+  if (location.pathname === '/accept-invite') {
+    $('#authWrap').classList.add('on');
+    $('#loginForm').style.display = 'none';
+    $('#inviteForm').style.display = '';
+    return;
+  }
+  try { S.me = await api('/api/auth/me'); await boot(); }
+  catch { $('#authWrap').classList.add('on'); }
+})();
+</script>
+</body>
+</html>
